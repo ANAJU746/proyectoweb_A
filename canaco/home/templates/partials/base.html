@@ -102,14 +102,24 @@
 </head>
 <body>
 
-  <!-- Barra Superior Negra (Estilo Periódico) -->
+   <!-- Barra Superior Negra (Estilo Periódico) -->
   <div class="topbar-editorial py-2">
-    <div class="container d-flex justify-content-between align-items-center">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div>
         <span class="badge bg-danger rounded-0 me-2">EN VIVO</span>
         <span>Edición Digital &mdash; Portal Informativo</span>
       </div>
-      <div class="d-none d-md-flex gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <span id="widget-clima" class="text-light">
+          <i id="clima-icono" class="bi bi-cloud-sun-fill text-warning me-1"></i>
+          <span id="clima-texto">Villahermosa</span>
+        </span>
+        <span class="text-secondary">|</span>
+        <span class="text-light d-none d-lg-inline">
+          <i class="bi bi-calendar3 text-danger me-1"></i>
+          <span id="fecha-actual"></span>
+        </span>
+        <span class="text-secondary">|</span>
         <span><i class="bi bi-globe2 me-1"></i> Redacción Central</span>
       </div>
     </div>
@@ -139,6 +149,7 @@
               <a class="nav-link dropdown-toggle fw-bold text-uppercase small text-dark" style="letter-spacing: 0.5px;" href="{% url 'home:categoria' %}" id="catMenu" role="button" data-bs-toggle="dropdown">
                 Secciones
               </a>
+
               <ul class="dropdown-menu rounded-0 border-dark shadow-sm">
                 <li><a class="dropdown-item fw-semibold" href="{% url 'home:categoria' %}">Todas las secciones</a></li>
                 <li><hr class="dropdown-divider"></li>
@@ -146,6 +157,14 @@
                   <li><a class="dropdown-item" href="{% url 'home:categoria_detalle' cat.id %}">{{ cat.nombre }}</a></li>
                 {% endfor %}
               </ul>
+            </li>
+             <li class="nav-item">
+              <form method="GET" action="{% url 'home:buscar' %}" class="d-flex">
+                <input type="text" name="q" class="form-control form-control-sm rounded-0 border-dark" placeholder="Buscar noticia..." aria-label="Buscar" style="width: 170px;" required>
+                <button type="submit" class="btn btn-dark btn-sm rounded-0 px-2" title="Buscar">
+                  <i class="bi bi-search"></i>
+                </button>
+              </form>
             </li>
 
             {% if user.is_authenticated %}
@@ -208,6 +227,16 @@
 
   <script>
     document.addEventListener("DOMContentLoaded", function() {
+
+            // Mostrar fecha actual formateada en español
+      const hoy = new Date();
+      const opcionesFecha = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      let fechaTexto = hoy.toLocaleDateString('es-MX', opcionesFecha);
+      fechaTexto = fechaTexto.charAt(0).toUpperCase() + fechaTexto.slice(1);
+      const elFecha = document.getElementById('fecha-actual');
+      if (elFecha) elFecha.textContent = fechaTexto;
+
+
       const banner = document.getElementById('cookie-banner');
       const btnAceptar = document.getElementById('btn-aceptar-cookies');
       const gaId = 'G-B5MM3KEY1Z';
@@ -244,5 +273,48 @@
       }
     });
   </script>
+        <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      const lat = 17.9895;
+      const lon = -92.9475;
+      const ciudad = "Villahermosa";
+
+      // Armamos la dirección letra por letra para que no se recorte al copiar
+      const partes = ['h','t','t','p','s',':','/','/','a','p','i','.','o','p','e','n','-','m','e','t','e','o','.','c','o','m','/','v','1','/','f','o','r','e','c','a','s','t'];
+      const urlClima = partes.join('') + "?latitude=" + lat + "&longitude=" + lon + "&current_weather=true";
+
+      fetch(urlClima)
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          if (data && data.current_weather) {
+            const temp = Math.round(data.current_weather.temperature);
+            const code = data.current_weather.weathercode;
+            let desc = "Despejado";
+            let icono = "bi-sun-fill text-warning";
+
+            if (code >= 1 && code <= 3) {
+              desc = "Parcialmente nublado";
+              icono = "bi-cloud-sun-fill text-warning";
+            } else if (code >= 45 && code <= 48) {
+              desc = "Neblina";
+              icono = "bi-cloud-haze2 text-light";
+            } else if (code >= 51 && code <= 67) {
+              desc = "Lluvia";
+              icono = "bi-cloud-rain-fill text-info";
+            } else if (code >= 80 && code <= 99) {
+              desc = "Tormenta";
+              icono = "bi-cloud-lightning-rain-fill text-info";
+            }
+
+            document.getElementById('clima-icono').className = "bi " + icono + " me-1";
+            document.getElementById('clima-texto').textContent = temp + "°C · " + desc + " — " + ciudad;
+          }
+        })
+        .catch(function(err) {
+          console.log("Error clima:", err);
+        });
+    });
+  </script>
+
 </body>
 </html>
