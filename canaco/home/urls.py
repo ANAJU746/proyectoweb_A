@@ -14,7 +14,8 @@ urlpatterns = [
 
     path('estadisticas/', views.estadisticas, name='estadisticas'),
 
-    
+    path('buscar/', views.buscar, name='buscar'),
+
    
     path("login/", auth_views.LoginView.as_view(template_name='home/login.html'), name="login"),
     path("logout/", LogoutView.as_view(next_page='home:login'), name="logout"),

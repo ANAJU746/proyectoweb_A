@@ -619,3 +619,23 @@ def eliminar_usuario(request, pk):
     if request.method == 'POST' and usuario != request.user:
         usuario.delete()
     return redirect('home:crud_usuarios')
+
+def buscar(request):
+    from django.db.models import Q
+    query = request.GET.get('q', '').strip()
+    resultados = []
+
+    if query:
+        resultados = Publicacion.objects.filter(
+            estado='publicado'
+        ).filter(
+            Q(titulo__icontains=query) |
+            Q(resumen__icontains=query) |
+            Q(contenido__icontains=query) |
+            Q(categoria__nombre__icontains=query)
+        ).distinct().order_by('-createdat')
+
+    return render(request, 'home/buscar.html', {
+        'query': query,
+        'resultados': resultados,
+    })

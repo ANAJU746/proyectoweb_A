@@ -1,0 +1,75 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+
+{% block title %}Búsqueda: {{ query }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <!-- Encabezado de búsqueda -->
+  <div class="border-bottom border-2 border-dark pb-3 mb-4 d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+      <span class="text-uppercase small fw-bold text-danger" style="letter-spacing: 1px;">Archivo Editorial</span>
+      <h2 class="serif-title fw-bold mb-0">
+        {% if query %}
+          Resultados para: "{{ query }}"
+        {% else %}
+          Buscar en el portal
+        {% endif %}
+      </h2>
+    </div>
+    <span class="badge bg-dark rounded-0 px-3 py-2">
+      {{ resultados|length }} coincidencia{{ resultados|length|pluralize }}
+    </span>
+  </div>
+
+  <!-- Caja de búsqueda amplia para refinar -->
+  <form method="GET" action="{% url 'home:buscar' %}" class="mb-5">
+    <div class="input-group">
+      <input type="text" name="q" value="{{ query }}" class="form-control form-control-lg rounded-0 border-dark" placeholder="Escribe una palabra clave, tema o categoría..." required>
+      <button type="submit" class="btn btn-editorial px-4">
+        <i class="bi bi-search me-1"></i> Buscar
+      </button>
+    </div>
+  </form>
+
+  <!-- Listado de resultados -->
+  {% if resultados %}
+    <div class="row g-4">
+      {% for noticia in resultados %}
+        <div class="col-md-6 col-lg-4">
+          <article class="card-editorial h-100 d-flex flex-column">
+            {% if noticia.imagen_portada %}
+              <img src="{{ noticia.imagen_portada.display_url }}" class="w-100" style="height: 200px; object-fit: cover;" alt="{{ noticia.titulo }}">
+            {% endif %}
+            <div class="p-4 d-flex flex-column flex-grow-1">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-danger rounded-0 text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px;">
+                  {{ noticia.categoria.nombre|default:"General" }}
+                </span>
+                <small class="text-muted">
+                  <i class="bi bi-eye me-1"></i>{{ noticia.visitas }} lecturas
+                </small>
+              </div>
+              <h5 class="serif-title fw-bold mb-2">{{ noticia.titulo }}</h5>
+              <p class="text-muted small flex-grow-1">{{ noticia.resumen|truncatewords:22 }}</p>
+              <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                <small class="text-muted">{{ noticia.createdat|date:"d M, Y" }}</small>
+                <a href="{% url 'home:noticia_detalle' noticia.id %}" class="text-danger fw-bold text-uppercase small text-decoration-none">
+                  Leer nota <i class="bi bi-arrow-right"></i>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+  {% elif query %}
+    <div class="text-center py-5 bg-white border">
+      <i class="bi bi-search fs-1 text-muted d-block mb-3"></i>
+      <h4 class="serif-title fw-bold">No encontramos reportajes con "{{ query }}"</h4>
+      <p class="text-muted mb-4">Intenta buscar con otras palabras clave o explora nuestras secciones.</p>
+      <a href="{% url 'home:index' %}" class="btn btn-editorial">Volver a la portada</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock content %}
