@@ -15,7 +15,7 @@
 <div class="d-flex flex-column align-items-center mb-4">
   <div class="position-relative">
     {% if perfil_usuario.foto_perfil %}
-      <img id="fotoPreview" src="{{ perfil_usuario.foto_perfil.display_url }}" class="rounded-circle border shadow-sm" style="width: 150px; height: 150px; object-fit: cover;" alt="Foto de perfil">
+      <img id="fotoPreview" src="{{ perfil_usuario.foto_perfil.display_url }}?v={% now 'U' %}" class="rounded-circle border shadow-sm" style="width: 150px; height: 150px; object-fit: cover;" alt="Foto de perfil">
     {% else %}
       <img id="fotoPreview" src="{% static 'assets/images/person-sq-1-min.jpg' %}" class="rounded-circle border shadow-sm" style="width: 150px; height: 150px; object-fit: cover;" alt="Foto por defecto">
     {% endif %}
@@ -116,7 +116,9 @@
           width: 400,
           height: 400
         }).toBlob(function(blob) {
-          const nuevoArchivo = new File([blob], "perfil_recortado.jpg", { type: "image/jpeg" });
+          // Nombre único con timestamp para evitar caché en producción
+          const nombreUnico = "perfil_" + Date.now() + ".jpg";
+          const nuevoArchivo = new File([blob], nombreUnico, { type: "image/jpeg" });
           const contenedor = new DataTransfer();
           contenedor.items.add(nuevoArchivo);
           inputFoto.files = contenedor.files;
@@ -126,16 +128,13 @@
       }
     });
 
-    // NUEVO: AJAX para enviar los datos del perfil sin recargar
+    // AJAX para enviar los datos del perfil sin recargar
     const formPerfil = document.querySelector('form');
     if (formPerfil) {
         formPerfil.addEventListener('submit', function(e) {
             e.preventDefault();
 
-            // FormData es capaz de empacar la foto y todo el texto automáticamente
             const formData = new FormData(formPerfil);
-
-            // Mostrar un texto de "Guardando..." en el botón
             const btnSubmit = formPerfil.querySelector('button[type="submit"]');
             const textoOriginal = btnSubmit.innerHTML;
             btnSubmit.innerHTML = 'Guardando...';
@@ -155,6 +154,7 @@
 
                 if(data.success) {
                     alert('¡Éxito! ' + data.mensaje);
+                    window.location.href = "{% url 'home:perfil' %}";
                 } else {
                     alert('Error: ' + data.error);
                 }

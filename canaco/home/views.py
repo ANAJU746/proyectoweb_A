@@ -479,8 +479,11 @@ def crud_perfil(request):
         if foto:
             if perfil.foto_perfil:
                 archivo_anterior = perfil.foto_perfil
-                if archivo_anterior.ruta and hasattr(archivo_anterior.ruta, 'path') and os.path.exists(archivo_anterior.ruta.path):
-                    os.remove(archivo_anterior.ruta.path)
+                try:
+                    if archivo_anterior.ruta and hasattr(archivo_anterior.ruta, 'path') and os.path.exists(archivo_anterior.ruta.path):
+                        os.remove(archivo_anterior.ruta.path)
+                except Exception:
+                    pass
                 archivo_anterior.delete()
             perfil.foto_perfil = guardar_archivo(foto, user)
 
@@ -493,6 +496,7 @@ def crud_perfil(request):
         return redirect('home:perfil')
 
     return render(request, 'home/crud_perfil.html', {'perfil_usuario': perfil})
+
 
 @login_required
 def crud_cambiar_contrasena(request):

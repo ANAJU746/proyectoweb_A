@@ -13,7 +13,7 @@
 <div class="row align-items-center g-4">
   <div class="col-md-4 text-center border-end">
     {% if perfil_usuario.foto_perfil %}
-      <img src="{{ perfil_usuario.foto_perfil.display_url }}" alt="Foto de perfil" class="border p-1 bg-light mb-3 shadow-sm" style="width: 150px; height: 150px; object-fit: cover;">
+      <img src="{{ perfil_usuario.foto_perfil.display_url }}?v={{ perfil_usuario.foto_perfil.id }}" alt="Foto de perfil" class="border p-1 bg-light mb-3 shadow-sm" style="width: 150px; height: 150px; object-fit: cover;">
     {% else %}
       <img src="{% static 'images/person_1.jpg' %}" alt="Foto por defecto" class="border p-1 bg-light mb-3 shadow-sm" style="width: 150px; height: 150px; object-fit: cover;">
     {% endif %}
